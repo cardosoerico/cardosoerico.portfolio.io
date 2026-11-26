@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erico Cardoso, Dados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Direção: página escura, neutra e calma. Regra de cor 60-30-10.
+   60% base azul-petróleo escuro (--bg, --surface). 30% neutros de texto e linhas.
+   10% destaque: um único azul (--blue) para ação e para o dado em foco.
+   O laranja (--orange) existe só dentro dos gráficos, como segunda série de uma comparação.
+   Contexto sempre em cinza (--ctx). Azul e laranja validados juntos sobre --surface (ΔE 27+, contraste 3:1+).
+   Layout: uma coluna de painéis sobre uma cena 3D discreta e fixa. */
+:root{
+  --bg:#0c1117; --surface:#141b24; --raise:#1a2330; --line:#263243; --grid:#202b3a;
+  --ink:#e9eef5; --muted:#9aa8ba; --ctx:#5d6d82;
+  --blue:#338ced; --blue-soft:#6aabf1; --orange:#e76624;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;opacity:.55}
+:focus-visible{outline:2px solid var(--blue-soft);outline-offset:2px}
+a{color:var(--blue-soft)}
+header.nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;background:rgba(12,17,23,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.nav b{font-family:var(--display);font-size:1rem}
+.nav nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:6px 10px;border-radius:8px}
+.nav nav a:hover{color:var(--ink);background:var(--raise)}
+.nav .ext{display:flex;gap:8px}
+main{position:relative;z-index:1}
+section{padding:92px 20px 12px}
+.wrap{max-width:1040px;margin:0 auto}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-soft);margin:0 0 8px;font-weight:600}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,8vw,4.8rem);font-weight:700}
+h2{font-size:clamp(1.7rem,4.2vw,2.5rem);font-weight:700;margin-bottom:14px}
+h3{font-size:1.3rem;font-weight:500}
+.lead{max-width:64ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:.92rem;padding:9px 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+.btn:hover{background:var(--raise)}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#06101c}
+.btn.main:hover{filter:brightness(1.1);background:var(--blue)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.hero{min-height:78vh;display:flex;align-items:center}
+.hero .sub{font-size:clamp(1.1rem,2.3vw,1.4rem);max-width:34ch;margin:14px 0 24px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:150px}
+.stat b{display:block;font-family:var(--display);font-size:2rem;color:var(--ink);line-height:1.1}
+.stat span{font-size:.84rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:3px 11px;font-size:.9rem}
+.grp{font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:12px}
+.job h3{font-size:1.2rem}
+.job .org{color:var(--muted);font-size:.92rem}
+.job ul{margin:10px 0 0;padding-left:1.1em}
+.job li{margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px;display:grid;gap:16px}
+.num{font-size:.8rem;color:var(--blue-soft);font-weight:600;letter-spacing:.08em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+dl{margin:0;display:grid;gap:8px}
+dt{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+dd{margin:0;font-size:.98rem;line-height:1.5}
+.status{color:var(--muted);font-size:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.78rem;padding:2px 9px;border-radius:6px;background:var(--raise);color:var(--muted)}
+.links a{font-weight:600;text-decoration:none;margin-right:14px}
+.links a:hover{text-decoration:underline}
+.cap{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--raise)}
+.kpi b{display:block;font-family:var(--display);font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
+.kpi span{display:block;font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35}
+.viz2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.viz{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--raise);min-width:0}
+.viz figcaption{font-size:.86rem;color:var(--muted);line-height:1.4;margin-bottom:10px}
+.viz figcaption strong{color:var(--ink);font-family:var(--display);font-weight:500;font-size:1.02rem}
+.src{font-size:.78rem;color:var(--muted);margin:8px 0 0}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bars li{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline}
+.bn{font-size:.84rem}.bv{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bb{grid-column:1/-1;display:block;height:7px;border-radius:0 4px 4px 0;background:var(--grid);overflow:hidden;margin-top:2px}
+.bb i{display:block;height:100%;background:var(--ctx);border-radius:0 4px 4px 0}
+.bars li.f1 .bb i{background:var(--blue)}.bars li.f2 .bb i{background:var(--orange)}
+.bars li.f1 .bn,.bars li.f2 .bn{font-weight:600}
+.bars li.sep{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:5px;margin-top:3px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.84rem;margin:0 0 6px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+svg.ch{width:100%;height:auto;display:block}
+svg.ch text{font-family:var(--body);fill:var(--muted);font-size:11px}
+svg.ch .lbl{fill:var(--ink);font-weight:600;font-size:11.5px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.flow li{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.84rem;line-height:1.35;background:var(--raise)}
+.flow li b{display:block;font-family:var(--display);font-weight:500;font-size:.95rem;margin-bottom:4px}
+.pill{display:inline-block;font-size:.68rem;padding:1px 8px;border-radius:999px;margin-top:6px;font-weight:600}
+.pill.ok{background:rgba(51,140,237,.18);color:var(--blue-soft)}
+.pill.go{background:rgba(255,255,255,.1);color:var(--ink)}
+.pill.next{background:transparent;border:1px solid var(--line);color:var(--muted)}
+details.tbl{margin-top:8px;font-size:.84rem}
+details.tbl summary{cursor:pointer;color:var(--blue-soft)}
+.tw{max-height:240px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--surface)}
+.mini{margin-top:10px}
+.tl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.tl li{display:grid;grid-template-columns:150px 1fr;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.when{font-size:.82rem;color:var(--muted);padding-top:3px;font-weight:600}
+.tl h3{font-size:1.1rem}.tl .org{color:var(--muted);font-size:.92rem}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--raise);border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:.82rem;line-height:1.35;max-width:240px;opacity:0;transition:opacity .08s}
+footer{position:relative;z-index:1;padding:36px 20px 56px;color:var(--muted);font-size:.84rem}
+@media (max-width:860px){
+  .cols,.viz2{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .tl li{grid-template-columns:1fr;gap:2px}
+  .nav nav{display:none}
+  body{font-size:17px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="tip" role="tooltip"></div>
+
+<header class="nav">
+  <b>Erico Cardoso</b>
+  <nav aria-label="Seções">
+    <a href="#perfil">Perfil</a><a href="#habilidades">Habilidades</a><a href="#experiencia">Experiência</a><a href="#projetos">Projetos</a><a href="#formacao">Formação</a>
+  </nav>
+  <div class="ext">
+    <a class="btn" href="https://www.linkedin.com/in/erico-cardoso-jornalista" rel="noopener">LinkedIn</a>
+    <a class="btn" href="https://github.com/cardosoerico" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <p class="eyebrow">Currículo e portfólio de dados · Fortaleza, CE</p>
+    <h1>Erico Cardoso</h1>
+    <p class="sub">Analista de Dados Pleno. ETL, engenharia de dados e análise de métricas.</p>
+    <div class="btns">
+      <a class="btn main" href="#projetos">Ver os projetos</a>
+      <a class="btn" href="https://www.linkedin.com/in/erico-cardoso-jornalista" rel="noopener">LinkedIn ↗</a>
+      <a class="btn" href="https://github.com/cardosoerico" rel="noopener">GitHub ↗</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>3 h → 50 min</b><span>rotina diária de ETL, cerca de 72% menos</span></div>
+      <div class="stat"><b>496 mil</b><span>linhas de repasses tratadas no Radar 184</span></div>
+      <div class="stat"><b>154</b><span>meses de repasses conferidos, 2014 a 2026</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="perfil">
+  <div class="wrap">
+    <p class="eyebrow">Perfil</p>
+    <h2>Dado tratado, conferido e explicado.</h2>
+    <div class="panel lead">
+      <p style="margin-top:0">Analista de Dados com 1 ano de experiência em ETL, análise de métricas e engenharia de dados. Na Hashtag Entrega, automatizei em Python uma rotina diária de ETL e reduzi o tempo de execução de 3 horas para 50 minutos.</p>
+      <p>Sou autor do Radar 184, pipeline de dados na AWS e PostgreSQL que trata 496 mil linhas de repasses federais aos 184 municípios do Ceará, com modelagem dimensional, data lake no S3 e validação de carga.</p>
+      <p style="margin-bottom:0">Cursa pós-graduação em Engenharia de Dados (XP Educação).</p>
+    </div>
+  </div>
+</section>
+
+<section id="habilidades">
+  <div class="wrap">
+    <p class="eyebrow">Habilidades</p>
+    <h2>Ferramentas que uso.</h2>
+    <div class="grp">Linguagens e ETL</div>
+    <div class="chips"><span class="chip">Python (pandas)</span><span class="chip">SQL</span><span class="chip">APIs REST</span><span class="chip">Power Query</span><span class="chip">Excel</span><span class="chip">n8n</span><span class="chip">Spark</span><span class="chip">Databricks</span><span class="chip">Modelagem dimensional</span></div>
+    <div class="grp">Bancos e cloud</div>
+    <div class="chips"><span class="chip">PostgreSQL</span><span class="chip">Snowflake</span><span class="chip">Supabase</span><span class="chip">AWS: S3, IAM, boto3, EventBridge, Budgets</span><span class="chip">Google BigQuery</span></div>
+    <div class="grp">DevOps e BI</div>
+    <div class="chips"><span class="chip">Docker</span><span class="chip">Git e GitHub</span><span class="chip">GitHub Actions</span><span class="chip">Power BI (básico)</span><span class="chip">Looker Studio</span></div>
+  </div>
+</section>
+
+<section id="experiencia">
+  <div class="wrap">
+    <p class="eyebrow">Experiência</p>
+    <h2>Onde apliquei.</h2>
+    <div class="card job">
+      <div>
+        <h3>Analista de Dados, Hashtag Entrega</h3>
+        <div class="org">Fortaleza, CE · Out 2026 até hoje · dados operacionais e financeiros de logística de delivery</div>
+        <ul>
+          <li>Rotina diária de ETL em Python, com cerca de 1.000 linhas por dia vindas do sistema e de API, e saída consolidada em Excel.</li>
+          <li>Mesma rotina implementada para o time, reduzindo o tempo da equipe no tratamento desses dados.</li>
+          <li>Automação com n8n que gera os livros de turnos, usados nas análises do setor financeiro.</li>
+          <li>Consolidação e transformação de dados operacionais e financeiros com Power Query e Excel.</li>
+        </ul>
+      </div>
+      <figure class="viz" style="max-width:520px">
+        <figcaption><strong>Tempo da rotina diária de ETL</strong><br>Em minutos, antes e depois da automação em Python.</figcaption>
+        <ul class="bars" id="c-etl"></ul>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="projetos">
+  <div class="wrap">
+    <p class="eyebrow">Projetos de dados</p>
+    <h2>Três projetos, cada um com seus dados tratados à mostra.</h2>
+    <p class="lead">Os gráficos abaixo são desenhados nesta página a partir dos dados tratados de cada projeto. Passe o mouse sobre as barras e os pontos para ver os valores. Cada gráfico tem uma tabela logo abaixo.</p>
+
+    <!-- 01 RADAR -->
+    <article class="card">
+      <div class="num">01 · PIPELINE DE DADOS</div>
+      <h3>Radar 184: repasses federais aos 184 municípios do Ceará</h3>
+      <div class="cols">
+        <dl>
+          <div><dt>Problema</dt><dd>Os repasses e as emendas federais saem em arquivos difíceis de comparar, e atualizar o indicador dependia de download manual.</dd></div>
+          <div><dt>Solução</dt><dd>Ingestão em Python pela API do Portal da Transparência, data lake no S3 com snapshots por data, modelo dimensional no PostgreSQL (Supabase) e painel com os dados tratados.</dd></div>
+        </dl>
+        <dl>
+          <div><dt>Qualidade</dt><dd>Valores em NUMERIC, carga conferida com diferença máxima de R$ 0,08 contra a base publicada, 154 meses verificados, decisões registradas em ADRs. Casos tratados: ITAPAGE corrigido para ITAPAJÉ por alias e R$ 165,5 milhões sem município atribuído.</dd></div>
+          <div class="links"><a href="https://cardosoerico.github.io/radar184-eleicoes/#/" rel="noopener">Radar 184 · Eleições 2026 ↗</a><a href="https://github.com/cardosoerico/radar_184" rel="noopener">radar_184 ↗</a><a href="https://github.com/cardosoerico/plataforma_dados_ce" rel="noopener">plataforma_dados_ce ↗</a></div>
+        </dl>
+      </div>
+      <div class="cap">Dados tratados</div>
+      <div class="kpis">
+        <div class="kpi"><b>R$ 5,38 bi</b><span>pagos em emendas a municípios do Ceará, de 2/jan/2024 a 27/ago/2026</span></div>
+        <div class="kpi"><b>24.806</b><span>lançamentos de pagamento tratados</span></div>
+        <div class="kpi"><b>77</b><span>autores de emenda</span></div>
+        <div class="kpi"><b>53,3%</b><span>do valor com autor individual. O resto é decisão coletiva.</span></div>
+      </div>
+      <div class="viz2">
+        <figure class="viz"><figcaption><strong>Quem mais recebeu em 2025</strong><br>Emendas pagas por município, no ano do pagamento. Os 10 maiores de 184.</figcaption><ul class="bars" id="c-mun"></ul></figure>
+        <figure class="viz"><figcaption><strong>Em que área caiu o dinheiro, em Fortaleza</strong><br>Classificação orçamentária da despesa, segundo a CGU.</figcaption><ul class="bars" id="c-area"></ul></figure>
+      </div>
+      <p class="src">Fonte: Controladoria-Geral da União, Emendas Parlamentares por Documentos de Despesa (Portal da Transparência); malha municipal do IBGE. O ano de 2026 está incompleto.</p>
+      <div class="cap">Caminho do dado</div>
+      <ol class="flow">
+        <li><b>API</b>Portal da Transparência, com paginação testada.<br><span class="pill ok">feito</span></li>
+        <li><b>S3 raw</b>Arquivos por ano e snapshots por data de extração.<br><span class="pill go">em andamento</span></li>
+        <li><b>Glue e Spark</b>Bronze, silver e gold em Parquet.<br><span class="pill next">próximo</span></li>
+        <li><b>Supabase</b>Tabelas bronze criadas. Gold vem depois.<br><span class="pill go">em andamento</span></li>
+        <li><b>Site</b>Painel que lê a gold do Supabase.<br><span class="pill next">próximo</span></li>
+      </ol>
+      <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">boto3</span><span class="tag">AWS S3</span><span class="tag">PostgreSQL</span><span class="tag">Supabase</span><span class="tag">GitHub Actions</span></div>
+    </article>
+
+    <!-- 02 GTA -->
+    <article class="card">
+      <div class="num">02 · ANÁLISE EXPLORATÓRIA</div>
+      <h3>GTA V contra GTA VI na Wikipédia</h3>
+      <div class="cols">
+        <dl>
+          <div><dt>Problema</dt><dd>Medir o interesse do público em dois jogos ao longo do tempo, com um dado aberto e comparável.</dd></div>
+          <div><dt>Solução</dt><dd>Acessos diários aos dois artigos da Wikipédia em português, pela API da Wikimedia, agrupados por semana e comparados em notebook, com dashboard e vídeo do passo a passo.</dd></div>
+        </dl>
+        <dl>
+          <div><dt>Situação</dt><dd class="status">Em publicação. O README e a legenda do vídeo estão em preparação.</dd></div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">API Wikimedia</span><span class="tag">Notebook</span></div>
+        </dl>
+      </div>
+      <div class="cap">Dados tratados</div>
+      <div class="kpis">
+        <div class="kpi"><b id="k-gta1"></b><span>acessos ao GTA VI em 19/11/2026, o dia de maior audiência da série</span></div>
+        <div class="kpi"><b id="k-gta2"></b><span>acessos ao GTA V no mesmo dia</span></div>
+        <div class="kpi"><b id="k-gta3"></b><span>acessos ao GTA VI na semana de 18 a 24/11/2026</span></div>
+        <div class="kpi"><b id="k-gta4"></b><span>acessos ao GTA V na mesma semana</span></div>
+      </div>
+      <figure class="viz">
+        <figcaption><strong>Acessos semanais à Wikipédia</strong><br>Soma de acessos de usuários por semana, de 1/jan/2025 a 24/nov/2026.</figcaption>
+        <div class="legend"><span><i style="background:var(--blue)"></i>GTA VI</span><span><i style="background:var(--orange)"></i>GTA V</span></div>
+        <div id="c-gta"></div>
+        <details class="tbl"><summary>Ver tabela</summary><div class="tw" id="t-gta"></div></details>
+      </figure>
+      <p class="src">Fonte: API de métricas da Wikimedia (pageviews por artigo, wikipédia em português, todos os acessos de usuários). A última semana, incompleta, ficou de fora.</p>
+    </article>
+
+    <!-- 03 CALOR -->
+    <article class="card">
+      <div class="num">03 · VISUALIZAÇÃO</div>
+      <h3>O calor em Fortaleza, em 77 anos</h3>
+      <div class="cols">
+        <dl>
+          <div><dt>Problema</dt><dd>Mostrar se a semana atual está mais quente que a mesma semana do ano passado e dos anos anteriores.</dd></div>
+          <div><dt>Solução</dt><dd>Série histórica de temperatura de Fortaleza desde 1950, por API. Média da semana de 16 a 22 de novembro em cada ano, ranqueada e comparada com a média climatológica de 1991 a 2020.</dd></div>
+        </dl>
+        <dl>
+          <div><dt>Resultado</dt><dd>A semana de 16 a 22 de novembro de 2026 foi a mais quente da série. A análise serviu para gerar conscientização sobre o calor na cidade e virou pauta pública do parlamentar Gabriel Biologia, em publicação com mais de 20 mil curtidas no Instagram.</dd></div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">API Open-Meteo</span><span class="tag">Série histórica</span><span class="tag">Storytelling com dados</span></div>
+        </dl>
+      </div>
+      <div class="cap">Dados tratados</div>
+      <div class="kpis">
+        <div class="kpi"><b>28,7 °C</b><span>média de 16 a 22/11/2026, a maior da série</span></div>
+        <div class="kpi"><b>+1,5 °C</b><span>acima da média de 1991 a 2020 (27,2 °C)</span></div>
+        <div class="kpi"><b>28,3 °C</b><span>2º lugar, empate entre 2021 e 2023</span></div>
+        <div class="kpi"><b>77</b><span>anos comparados, de 1950 a 2026</span></div>
+      </div>
+      <figure class="viz">
+        <figcaption><strong>Temperatura média de 16 a 22 de novembro, por ano</strong><br>Cada barra é um ano, medida contra a média de 1991 a 2020 (27,2 °C). Acima da linha, mais quente que a média.</figcaption>
+        <div id="c-calor"></div>
+        </figure>
+      <figure class="viz">
+        <figcaption><strong>Os 10 anos mais quentes da série</strong><br>Média de 16 a 22 de novembro. Linha de referência: média de 1991 a 2020 (27,2 °C).</figcaption>
+        <ul class="bars" id="c-top"></ul>
+        <details class="tbl"><summary>Ver tabela dos 10 anos mais quentes</summary><div class="tw" id="t-calor"></div></details>
+      </figure>
+      <p class="src">Fonte: Open-Meteo, arquivo de reanálise (ponto de grade próximo a Fortaleza), temperatura média diária.</p>
+    </article>
+
+  </div>
+</section>
+
+<section id="formacao">
+  <div class="wrap">
+    <p class="eyebrow">Formação e certificações</p>
+    <h2>Estudo contínuo.</h2>
+    <ul class="tl">
+      <li><div class="when">EM ANDAMENTO</div><div><h3>Pós-Graduação em Engenharia de Dados</h3><div class="org">XP Educação</div></div></li>
+      <li><div class="when">JUL A DEZ 2026</div><div><h3>Formação em Data Analytics</h3><div class="org">Digital College</div></div></li>
+      <li><div class="when">OUT 2026</div><div><h3>Databricks Fundamentals Accreditation</h3><div class="org">Databricks Academy</div></div></li>
+      <li><div class="when">SET 2026</div><div><h3>Aceleração Santander: Dados com Python e IA (RAG)</h3><div class="org">DIO</div></div></li>
+      <li><div class="when">SET 2026</div><div><h3>Big Data e Mineração de Dados (curso avançado)</h3><div class="org">IFMG</div></div></li>
+      <li><div class="when">CONCLUÍDO</div><div><h3>Python</h3><div class="org">IFMG, Instituto Federal de Minas Gerais</div></div></li>
+      <li><div class="when">JUL 2020 A DEZ 2023</div><div><h3>Bacharelado em Jornalismo</h3><div class="org">UFC, Universidade Federal do Ceará</div></div></li>
+      <li><div class="when">IDIOMAS</div><div><h3>Português nativo, inglês C1 (avançado)</h3></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="contato">
+  <div class="wrap">
+    <p class="eyebrow">Contato</p>
+    <h2>Vamos conversar sobre dados.</h2>
+    <div class="panel lead">
+      <p style="margin-top:0">Fortaleza, CE. O código dos projetos está no GitHub, e o contato mais rápido é pelo LinkedIn.</p>
+      <div class="btns">
+        <a class="btn main" href="https://www.linkedin.com/in/erico-cardoso-jornalista" rel="noopener">LinkedIn ↗</a>
+        <a class="btn" href="https://github.com/cardosoerico" rel="noopener">GitHub ↗</a>
+        <a class="btn" href="https://cardosoerico.github.io/radar184-eleicoes/#/" rel="noopener">Radar 184 · Eleições 2026 ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Atualizado em 26 de novembro de 2026. Gráficos desenhados nesta página a partir de dados públicos tratados. Cena 3D feita com Three.js.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var br=function(n,d){return Number(n).toLocaleString("pt-BR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})};
+  var $=function(id){return document.getElementById(id)};
+  var NS="http://www.w3.org/2000/svg";
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+
+  /* tooltip */
+  var tip=$("tip");
+  document.addEventListener("pointermove",function(e){
+    var t=e.target.closest&&e.target.closest("[data-tip]");
+    if(!t){tip.style.opacity=0;return}
+    tip.textContent=t.getAttribute("data-tip");
+    tip.style.opacity=1;
+    var x=e.clientX+14,y=e.clientY+14;
+    if(x+250>window.innerWidth)x=e.clientX-254;
+    tip.style.left=x+"px";tip.style.top=y+"px";
+  });
+  document.addEventListener("pointerleave",function(){tip.style.opacity=0});
+
+  /* barras horizontais: rows=[{n,v,cls,txt}] */
+  function bars(id,rows,fmt,max){
+    var m=max||Math.max.apply(null,rows.map(function(r){return r.v||0})),u=$(id);
+    rows.forEach(function(r){
+      var li=document.createElement("li");
+      if(r.sep){li.className="sep";li.textContent=r.sep;u.appendChild(li);return}
+      li.className=r.cls||"";li.setAttribute("data-tip",r.n+": "+(r.txt||fmt(r.v)));
+      li.innerHTML='<span class="bn"></span><span class="bv"></span><span class="bb"><i style="width:'+(r.v/m*100).toFixed(1)+'%"></i></span>';
+      li.children[0].textContent=r.n;li.children[1].textContent=r.txt||fmt(r.v);u.appendChild(li);
+    });
+  }
+  function table(id,head,rows){
+    var h="<table><thead><tr>"+head.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr></thead><tbody>";
+    rows.forEach(function(r){h+="<tr>"+r.map(function(x){return"<td>"+x+"</td>"}).join("")+"</tr>"});
+    $(id).innerHTML=h+"</tbody></table>";
+  }
+  var rs=function(v){return"R$ "+br(v)};
+
+  /* ETL */
+  bars("c-etl",[{n:"Antes (manual)",v:180,txt:"180 min"},{n:"Depois (Python)",v:50,txt:"50 min",cls:"f1"}],function(v){return v+" min"},180);
+
+  /* Radar */
+  bars("c-mun",[["Fortaleza",141537294],["Tauá",67196609],["Caucaia",57361164],["Quiterianópolis",45799412],["Parambu",29708389],["Itapipoca",29061763],["Novo Oriente",27734720],["Maracanaú",24158962],["Itarema",23908026],["Iguatu",22895946]].map(function(a,i){return{n:a[0],v:a[1],cls:i===0?"f1":""}}),rs);
+  bars("c-area",[["Saúde",233062219],["Assistência social",34590008],["Múltiplo",12940003],["Segurança pública",4646717],["Desporto e lazer",2145645],["Encargos especiais",795000],["Defesa nacional",701510],["Essencial à justiça",160010]].map(function(a,i){return{n:a[0],v:a[1],cls:i===0?"f1":""}}),rs);
+
+  /* GTA: acessos semanais (pt.wikipedia, usuários), semana começa em 2025-01-01 */
+  var W5=[4764,4401,4614,4615,3943,3538,3769,3405,3572,3779,3574,3257,2876,3137,2923,3361,2903,5875,8801,5075,3741,2934,2738,2756,2943,2839,2632,3110,2923,3454,3847,3548,3199,2803,3990,2958,2462,2613,2176,2219,2277,2724,2665,2702,4035,3032,3270,3466,3251,4015,3603,3559,4818,4627,4214,4407,3600,3421,3567,3693,2730,2479,2137,1869,1844,2678,2443,2504,2635,2745,2357,2391,2559,2475,3009,2692,4613,8155,4735,3944,3063,3300,3361,3163,3031,3798,8142,3559,2810,2323,1605,1608,2100,2966,2399,2506,2969,7721,18206,1169].slice(0,-1);
+  var W6=[5613,3983,4501,3760,2947,3211,2731,2570,2416,2628,2417,1979,2000,2477,2180,2260,2313,6475,12374,4071,2478,1763,1547,1249,1221,1080,1166,1198,1245,1350,1427,1189,1300,1133,1283,1599,1147,1237,1110,1115,1210,1234,1422,1559,3898,1338,1267,1197,1089,1652,1527,1999,2990,2794,2096,1689,1637,1853,1559,1805,1600,1320,1557,1731,2273,1977,1624,1052,1127,1374,1486,2086,2072,1343,1265,905,4440,7215,2357,1799,1358,1402,1150,1704,1625,3094,7253,2749,1804,1449,1370,1103,1326,2196,2375,2583,4031,10672,43032,2310].slice(0,-1);
+  $("k-gta1").textContent=br(10438);$("k-gta2").textContent=br(3933);
+  $("k-gta3").textContent=br(W6[W6.length-1]);$("k-gta4").textContent=br(W5[W5.length-1]);
+  var d0=Date.UTC(2025,0,1),wk=function(i){var d=new Date(d0+i*7*864e5);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"UTC"})};
+  (function(){
+    var w=640,h=300,L=46,R=60,T=14,B=28,n=W6.length,mx=45000;
+    var svg=el("svg",{viewBox:"0 0 "+w+" "+h,"class":"ch",role:"img","aria-label":"Acessos semanais ao GTA VI e ao GTA V na Wikipédia, de 2025 a 2026"});
+    var X=function(i){return L+i*(w-L-R)/(n-1)},Y=function(v){return h-B-v/mx*(h-B-T)};
+    [0,10000,20000,30000,40000].forEach(function(t){
+      el("line",{x1:L,x2:w-R,y1:Y(t),y2:Y(t),stroke:t?"#202b3a":"#2f3d52","stroke-width":1},svg);
+      var tx=el("text",{x:L-6,y:Y(t)+4,"text-anchor":"end"},svg);tx.textContent=t?br(t/1000)+" mil":"0";
+    });
+    [[0,"jan 2025"],[26,"jul 2025"],[52,"jan 2026"],[78,"jul 2026"],[n-1,"nov 2026"]].forEach(function(a){
+      var tx=el("text",{x:X(a[0]),y:h-8,"text-anchor":a[0]===0?"start":(a[0]===n-1?"end":"middle")},svg);tx.textContent=a[1];
+    });
+    function line(arr,color){
+      var d=arr.map(function(v,i){return(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)}).join("");
+      el("path",{d:d,fill:"none",stroke:color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},svg);
+    }
+    line(W5,"#e76624");line(W6,"#338ced");
+    var last=n-1;
+    [[W6[last],"#338ced","GTA VI"],[W5[last],"#e76624","GTA V"]].forEach(function(a){
+      el("circle",{cx:X(last),cy:Y(a[0]),r:4,fill:a[1],stroke:"#1a2330","stroke-width":2},svg);
+      var t=el("text",{x:X(last)+8,y:Y(a[0])+4,"class":"lbl"},svg);t.textContent=a[2];
+    });
+    /* alvos de hover por semana */
+    for(var i=0;i<n;i++){
+      var g=el("rect",{x:X(i)-3.5,y:T,width:7,height:h-B-T,fill:"transparent","data-tip":"Semana de "+wk(i)+"\nGTA VI: "+br(W6[i])+"  GTA V: "+br(W5[i])},svg);
+      g.setAttribute("data-tip","Semana de "+wk(i)+". GTA VI: "+br(W6[i])+". GTA V: "+br(W5[i])+".");
+    }
+    $("c-gta").appendChild(svg);
+    var rows=[];for(var j=n-1;j>=0;j--)rows.push([wk(j),br(W6[j]),br(W5[j])]);
+    table("t-gta",["Semana (início)","GTA VI","GTA V"],rows);
+  })();
+
+  /* CALOR: média de 16 a 22/11 por ano, 1950 a 2026 */
+  var CAL=[26.93,27.07,26.73,26.87,26.76,27.39,26.8,27.03,26.86,26.91,26.94,27.1,26.64,26.84,26.64,27.09,26.93,26.49,27.2,26.8,26.83,26.6,27.34,26.89,26.96,26.47,26.44,26.79,26.66,26.89,26.41,26.93,26.86,26.83,26.73,26.99,26.5,27.03,26.96,26.96,26.83,26.3,26.53,26.94,26.91,26.94,26.84,27.34,27.33,27.29,26.83,27.27,27,27.59,27.31,27.59,27.14,27.34,27.21,26.94,27.29,27.01,27.36,26.89,26.94,27.26,27.27,27.14,27.87,27.57,27.76,28.29,27.69,28.29,28.1,27.99,28.69];
+  (function(){
+    var w=640,h=300,L=50,R=16,T=18,B=28,y0=-1.2,y1=1.8,CL=27.17;
+    var svg=el("svg",{viewBox:"0 0 "+w+" "+h,"class":"ch",role:"img","aria-label":"Diferença da temperatura média de 16 a 22 de novembro em Fortaleza para a média de 1991 a 2020, por ano, de 1950 a 2026"});
+    var Y=function(v){return h-B-(v-y0)/(y1-y0)*(h-B-T)},Z=Y(0),slot=(w-L-R)/77,bw=slot-1.2;
+    var X=function(y){return L+(y-1950)*slot};
+    [-1,-0.5,0,0.5,1,1.5].forEach(function(t){
+      el("line",{x1:L,x2:w-R,y1:Y(t),y2:Y(t),stroke:t?"#202b3a":"#9aa8ba","stroke-width":t?1:1.2},svg);
+      var tx=el("text",{x:L-6,y:Y(t)+4,"text-anchor":"end"},svg);tx.textContent=(t>0?"+":"")+br(t,1)+" °C";
+    });
+    [1950,1960,1970,1980,1990,2000,2010,2020].forEach(function(y){var tx=el("text",{x:X(y)+slot/2,y:h-8,"text-anchor":"middle"},svg);tx.textContent=y});
+    var t26=el("text",{x:w-R,y:h-8,"text-anchor":"end"},svg);t26.textContent="2026";
+    CAL.forEach(function(v,i){
+      var y=1950+i,d=v-CL,top=v>=28.2,yy=Y(d);
+      el("rect",{x:X(y),y:Math.min(yy,Z),width:bw,height:Math.max(1,Math.abs(yy-Z)),fill:y===2026?"#338ced":(top?"#6aabf1":"#5d6d82"),"data-tip":y+": "+br(v,2)+" °C ("+(d>=0?"+":"")+br(d,1)+" °C vs 1991–2020)"},svg);
+    });
+    var a1=el("text",{x:X(2026)-6,y:Y(CAL[76]-CL)-6,"text-anchor":"end","class":"lbl"},svg);a1.textContent="2026: 28,7 °C";
+    var a2=el("text",{x:X(2022)-40,y:Y(28.29-CL)-8,"text-anchor":"middle","class":"lbl"},svg);a2.textContent="2021 e 2023: 28,3 °C";
+    var rl=el("text",{x:L+4,y:Z-5},svg);rl.textContent="média de 1991 a 2020: 27,2 °C";
+    $("c-calor").appendChild(svg);
+    var idx=CAL.map(function(v,i){return[1950+i,v]}).sort(function(p,q){return q[1]-p[1]||q[0]-p[0]}).slice(0,10);
+    var base=26.2;
+    bars("c-top",idx.map(function(r){return{n:String(r[0]),v:r[1]-base,txt:br(r[1],2)+" °C (+"+br(r[1]-CL,1)+" vs 1991–2020)",cls:r[0]===2026?"f1":""}}),function(v){return br(v+base,2)+" °C"},2.6);
+    table("t-calor",["Posição","Ano","Média (°C)","Diferença para 1991–2020"],idx.map(function(r,i){return[(i+1)+"º",r[0],br(r[1],2),"+"+br(r[1]-CL,1)+" °C"]}));
+  })();
+
+  /* cena 3D discreta */
+  if(!window.THREE)return;
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canvas=$("bg"),renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true})}catch(e){return}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  var scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0c1117,0.014);
+  var camera=new THREE.PerspectiveCamera(60,1,.1,260);
+  var N=1800,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  var cg=new THREE.Color(0x5d6d82),cl=new THREE.Color(0x9aa8ba),cb=new THREE.Color(0x338ced);
+  for(var i=0;i<N;i++){
+    pos[i*3]=(Math.random()-.5)*70;pos[i*3+1]=(Math.random()-.5)*46;pos[i*3+2]=-Math.random()*170+14;
+    var r=Math.random(),c=r<.6?cg:(r<.93?cl:cb);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+  }
+  var g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("color",new THREE.BufferAttribute(col,3));
+  var cloud=new THREE.Points(g,new THREE.PointsMaterial({size:.2,vertexColors:true,transparent:true,opacity:.8,depthWrite:false}));
+  scene.add(cloud);
+  var pts=[];
+  for(var k=0;k<14;k++){
+    var m=new THREE.Mesh(new THREE.SphereGeometry(k%4===0?.8:.45,16,16),new THREE.MeshBasicMaterial({color:k%4===0?0x338ced:0x9aa8ba,transparent:true,opacity:.85}));
+    m.position.set(Math.cos(k*1.3)*(7+(k%3)*2.5),Math.sin(k*1.3)*(4+(k%2)*3),-16-k*9);scene.add(m);pts.push(m);
+    if(k){var lg=new THREE.BufferGeometry().setFromPoints([pts[k-1].position,m.position]);scene.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:0x5d6d82,transparent:true,opacity:.5})))}
+  }
+  var W=0,H=0;
+  function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();if(reduce)draw()}
+  addEventListener("resize",resize);resize();
+  var mx=0,my=0,tz=14,cz=14,t0=performance.now();
+  addEventListener("pointermove",function(e){mx=(e.clientX/W-.5);my=(e.clientY/H-.5)});
+  function prog(){var h=document.documentElement.scrollHeight-H;return h>0?Math.min(1,Math.max(0,scrollY/h)):0}
+  addEventListener("scroll",function(){tz=14-prog()*125;if(reduce){cz=tz;draw()}},{passive:true});
+  tz=14-prog()*125;cz=tz;
+  function draw(){camera.position.set(mx*4,-my*2.5,cz);camera.lookAt(mx*2,-my,cz-30);renderer.render(scene,camera)}
+  function loop(now){var t=(now-t0)/1000;cz+=(tz-cz)*.06;cloud.rotation.z=Math.sin(t*.05)*.04;draw();requestAnimationFrame(loop)}
+  if(reduce)draw();else requestAnimationFrame(loop);
+})();
+</script>
+<noscript><p style="position:relative;z-index:2;padding:20px">Os gráficos precisam de JavaScript ativado.</p></noscript>
+</body>
+</html>
