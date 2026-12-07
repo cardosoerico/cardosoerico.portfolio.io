@@ -82,6 +82,7 @@ dd{margin:0;font-size:.98rem;line-height:1.5}
 .viz{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--raise);min-width:0}
 .viz figcaption{font-size:.86rem;color:var(--muted);line-height:1.4;margin-bottom:10px}
 .viz figcaption strong{color:var(--ink);font-family:var(--display);font-weight:500;font-size:1.02rem}
+.demo video{width:100%;height:auto;display:block;border-radius:8px;background:#000}
 .src{font-size:.78rem;color:var(--muted);margin:8px 0 0}
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .bars li{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline}
@@ -212,12 +213,45 @@ footer{position:relative;z-index:1;padding:36px 20px 56px;color:var(--muted);fon
 <section id="projetos">
   <div class="wrap">
     <p class="eyebrow">Projetos de dados</p>
-    <h2>Três projetos, cada um com seus dados tratados à mostra.</h2>
+    <h2>Quatro projetos, cada um com seus dados tratados à mostra.</h2>
     <p class="lead">Os gráficos abaixo são desenhados nesta página a partir dos dados tratados de cada projeto. Passe o mouse sobre as barras e os pontos para ver os valores. Cada gráfico tem uma tabela logo abaixo.</p>
 
-    <!-- 01 RADAR -->
+    <!-- 01 CALCULADORA -->
     <article class="card">
-      <div class="num">01 · PIPELINE DE DADOS</div>
+      <div class="num">01 · FERRAMENTA DE DADOS EM PRODUÇÃO</div>
+      <h3>Calculadora de entregas: do relatório ao fechamento do dia</h3>
+      <div class="cols">
+        <dl>
+          <div><dt>Problema</dt><dd>Todo dia, a conferência das entregas de cada loja cruzava à mão três fontes que não conversam entre si: o relatório de pedidos do sistema de despacho, a escala enviada pelo WhatsApp e o sistema novo da empresa. Cada loja com as suas exceções. Levava cerca de 1 hora por dia e dependia de memória.</dd></div>
+          <div><dt>Solução</dt><dd>Ferramenta em Python que lê o relatório, a escala e o CSV do sistema novo, calcula quanto pagar a cada motoboy e quanto cobrar da loja e aponta o que diverge. Um motor de cálculo único para as três telas. As regras de cada loja ficam num cadastro em JSON, sem mexer no código.</dd></div>
+        </dl>
+        <dl>
+          <div><dt>Qualidade</dt><dd>Dinheiro em Decimal, para a soma fechar no centavo. 125 testes automáticos, com casos conferidos à mão. Na tela, cada valor vem com a conta explicada pedido a pedido, e o cadastro se autoconfere. Pedido sem km ou fora da tabela não vira valor inventado: aparece com aviso.</dd></div>
+          <div><dt>Resultado</dt><dd>Em uso por 3 analistas, com 190 lojas cadastradas. A conferência diária caiu de 1 hora para 10 minutos por pessoa. A comparação com a regra expôs que o sistema de despacho começava a cobrar o km extra 1 km depois do combinado.</dd></div>
+          <div class="links"><a href="https://github.com/cardosoerico/calculadora-hashtag-entregas" rel="noopener">calculadora-hashtag-entregas ↗</a><a href="https://github.com/cardosoerico/calculadora-hashtag-entregas/blob/main/PORTFOLIO.md" rel="noopener">Estudo de caso completo ↗</a></div>
+        </dl>
+      </div>
+      <div class="cap">Demonstração</div>
+      <figure class="viz demo">
+        <figcaption><strong>A calculadora funcionando, em 90 segundos</strong><br>Conferência da loja, cruzamento entre sistemas e pedidos avulsos. Todos os dados do vídeo são fictícios.</figcaption>
+        <video controls preload="metadata" playsinline poster="media/poster-calculadora.jpg" aria-label="Demonstração da calculadora de entregas, com dados fictícios">
+          <source src="media/demonstracao-calculadora-entregas.mp4" type="video/mp4">
+          Seu navegador não reproduz vídeo. <a href="media/demonstracao-calculadora-entregas.mp4">Baixe a demonstração.</a>
+        </video>
+      </figure>
+      <div class="cap">Dados tratados</div>
+      <div class="kpis">
+        <div class="kpi"><b>1 h → 10 min</b><span>conferência diária das entregas, por pessoa</span></div>
+        <div class="kpi"><b>3 h → 50 min</b><span>cruzamento entre o despacho e o sistema novo</span></div>
+        <div class="kpi"><b>218 de 1.211</b><span>pedidos com taxa fora da regra, achados em 8 lojas num único dia</span></div>
+        <div class="kpi"><b>R$ 430</b><span>de diferença nesses pedidos, no mesmo dia</span></div>
+      </div>
+      <div class="tags"><span class="tag">Python</span><span class="tag">openpyxl</span><span class="tag">Decimal</span><span class="tag">JSON</span><span class="tag">HTML e JavaScript</span><span class="tag">unittest</span><span class="tag">Git</span></div>
+    </article>
+
+    <!-- 02 RADAR -->
+    <article class="card">
+      <div class="num">02 · PIPELINE DE DADOS</div>
       <h3>Radar 184: repasses federais aos 184 municípios do Ceará</h3>
       <div class="cols">
         <dl>
@@ -252,9 +286,9 @@ footer{position:relative;z-index:1;padding:36px 20px 56px;color:var(--muted);fon
       <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">boto3</span><span class="tag">AWS S3</span><span class="tag">PostgreSQL</span><span class="tag">Supabase</span><span class="tag">GitHub Actions</span></div>
     </article>
 
-    <!-- 02 GTA -->
+    <!-- 03 GTA -->
     <article class="card">
-      <div class="num">02 · ANÁLISE EXPLORATÓRIA</div>
+      <div class="num">03 · ANÁLISE EXPLORATÓRIA</div>
       <h3>GTA V contra GTA VI na Wikipédia</h3>
       <div class="cols">
         <dl>
@@ -282,9 +316,9 @@ footer{position:relative;z-index:1;padding:36px 20px 56px;color:var(--muted);fon
       <p class="src">Fonte: API de métricas da Wikimedia (pageviews por artigo, wikipédia em português, todos os acessos de usuários). A última semana, incompleta, ficou de fora.</p>
     </article>
 
-    <!-- 03 CALOR -->
+    <!-- 04 CALOR -->
     <article class="card">
-      <div class="num">03 · VISUALIZAÇÃO</div>
+      <div class="num">04 · VISUALIZAÇÃO</div>
       <h3>O calor em Fortaleza, em 77 anos</h3>
       <div class="cols">
         <dl>
